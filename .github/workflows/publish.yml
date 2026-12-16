@@ -15,26 +15,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check whether index.html already exists
+      - name: Check whether split build is already deployed
         id: check
         run: |
-          if [ -f index.html ]; then echo "exists=1" >> "$GITHUB_OUTPUT"; else echo "exists=0" >> "$GITHUB_OUTPUT"; fi
+          if [ -d assets ] && [ -f index.html ]; then echo "ready=1" >> "$GITHUB_OUTPUT"; else echo "ready=0" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Download HTML
-        if: steps.check.outputs.exists == '0'
+      - name: Download and unpack site bundle
+        if: steps.check.outputs.ready == '0'
         run: |
-          curl -fL --retry 3 --retry-delay 5 -o index.html "https://aka.doubaocdn.com/s/VYrJSLn9ha"
-          size=$(stat -c%s index.html)
-          echo "downloaded size: $size"
-          test "$size" -eq 32015413
+          curl -fL --retry 3 --retry-delay 5 -o /tmp/site.zip "https://aka.doubaocdn.com/s/utaM5XqjOP"
+          rm -rf assets index.html
+          python3 -m zipfile -e /tmp/site.zip .
+          ls -la | head -20
+          ls assets | wc -l
 
-      - name: Commit index.html
-        if: steps.check.outputs.exists == '0'
+      - name: Commit deployment
+        if: steps.check.outputs.ready == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Deploy 岁序镌痕·关山又启"
+          git add -A
+          git diff --cached --quiet || git commit -m "Split assets and add WeChat compatibility fixes"
           git push
 
       - name: Request Pages build
