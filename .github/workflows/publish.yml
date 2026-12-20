@@ -17,17 +17,17 @@ jobs:
 
       - name: Download optimized index.html
         run: |
-          curl -fL --retry 3 --retry-delay 5 -o index.html "https://aka.doubaocdn.com/s/Ut8ECJOxwU"
+          curl -fL --retry 3 --retry-delay 5 -o index.html "https://aka.doubaocdn.com/s/U63pLwzvLU"
           ls -la index.html
           grep -c "__perfTick" index.html
-          grep -c "__drawGate" index.html
+          grep -c "__makeLiteRenderer" index.html
 
       - name: Commit deployment
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --cached --quiet || git commit -m "Mobile lite-2: lower canvas resolution, 30fps draw gate, lighter ceremony draw, resize guard, adaptive downscale"
+          git diff --cached --quiet || git commit -m "Mobile lite-3: 2D camera renderer on phones (no WebGL), prewarm ceremony assets"
           git push
 
       - name: Request Pages build
