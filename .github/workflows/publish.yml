@@ -22,16 +22,20 @@ jobs:
           curl -fL --retry 3 --retry-delay 5 -o assets/img_003.jpg "https://aka.doubaocdn.com/s/crqjFTHfQ8"
           curl -fL --retry 3 --retry-delay 5 -o assets/img_004.jpg "https://aka.doubaocdn.com/s/qIyV9cMG5U"
           curl -fL --retry 3 --retry-delay 5 -o assets/img_095.jpg "https://aka.doubaocdn.com/s/cmwImgcsUd"
-          ls -la index.html assets/img_003.jpg assets/img_004.jpg assets/img_095.jpg
+          curl -fL --retry 3 --retry-delay 5 -o cards.zip "https://aka.doubaocdn.com/s/pz7eqKYENm"
+          unzip -o -q cards.zip -d assets
+          rm -f cards.zip
+          ls -la index.html assets/img_003.jpg assets/img_004.jpg assets/img_095.jpg assets/img_007.jpg assets/img_026.jpg assets/img_092.jpg
           grep -c "_q2" index.html
           grep -c "_fc" index.html
+          ls assets/img_0??.jpg | wc -l
 
       - name: Commit deployment
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html assets/img_003.jpg assets/img_004.jpg assets/img_095.jpg
-          git diff --cached --quiet || git commit -m "Deploy: every fresh visit first draw is Qu Bo's card; subsequent draws uniform"
+          git add index.html assets
+          git diff --cached --quiet || git commit -m "Deploy: greeting card titles updated to '新岁有信' (86 cards); first-draw Qu Bo and uniform later draws kept"
           git push
 
       - name: Request Pages build
